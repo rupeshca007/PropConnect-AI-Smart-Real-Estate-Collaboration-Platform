@@ -28,11 +28,16 @@ export default function Login() {
 
   const quickLogin = async (role) => {
     setLoading(true);
-    const creds = { buyer: { email: 'demo@propconnect.ai', password: 'demo' }, broker: { email: 'broker@propconnect.ai', password: 'demo' }, admin: { email: 'admin@propconnect.ai', password: 'demo' } };
+    const creds = { 
+      buyer: { email: 'demo@propconnect.ai', password: 'demo' }, 
+      broker: { email: 'broker@propconnect.ai', password: 'demo' }, 
+      owner: { email: 'owner@propconnect.ai', password: 'demo' },
+      admin: { email: 'admin@propconnect.ai', password: 'demo' } 
+    };
     try {
       const user = await login(creds[role].email, creds[role].password, role);
       toast.success(`Logged in as ${role}!`);
-      navigate(role === 'buyer' ? '/dashboard' : role === 'broker' ? '/broker/dashboard' : '/admin');
+      navigate(role === 'buyer' ? '/dashboard' : role === 'broker' ? '/broker/dashboard' : role === 'owner' ? '/owner/dashboard' : '/admin');
     } finally {
       setLoading(false);
     }
@@ -60,12 +65,12 @@ export default function Login() {
         {/* Demo quick login */}
         <div style={{ background: 'rgba(16,185,129,0.06)', border: '1px solid rgba(16,185,129,0.2)', borderRadius: 'var(--radius-lg)', padding: '16px 20px', marginBottom: 24 }}>
           <div style={{ fontSize: '0.78rem', fontWeight: 600, color: 'var(--clr-accent)', marginBottom: 12, display: 'flex', alignItems: 'center', gap: 6 }}>
-            🎭 Demo Quick Login — No credentials needed!
+            🎭 Demo Quick Login — Select your role:
           </div>
-          <div style={{ display: 'flex', gap: 8 }}>
-            {['buyer', 'broker', 'admin'].map(role => (
+          <div style={{ display: 'flex', gap: 6 }}>
+            {['buyer', 'broker', 'owner', 'admin'].map(role => (
               <button key={role} onClick={() => quickLogin(role)} disabled={loading}
-                style={{ flex: 1, padding: '8px 0', borderRadius: 'var(--radius-md)', fontSize: '0.8rem', fontWeight: 600, border: '1.5px solid var(--clr-border)', background: 'var(--clr-surface)', color: 'var(--clr-text-muted)', cursor: 'pointer', transition: 'all 0.2s', textTransform: 'capitalize' }}
+                style={{ flex: 1, padding: '8px 0', borderRadius: 'var(--radius-md)', fontSize: '0.78rem', fontWeight: 600, border: '1.5px solid var(--clr-border)', background: 'var(--clr-surface)', color: 'var(--clr-text-muted)', cursor: 'pointer', transition: 'all 0.2s', textTransform: 'capitalize' }}
                 onMouseEnter={e => { e.target.style.borderColor = 'var(--clr-primary)'; e.target.style.color = 'var(--clr-primary-light)'; }}
                 onMouseLeave={e => { e.target.style.borderColor = 'var(--clr-border)'; e.target.style.color = 'var(--clr-text-muted)'; }}
               >

@@ -6,7 +6,7 @@ const DEMO_USER = {
   id: 'u1',
   name: 'Aarav Patel',
   email: 'demo@propconnect.ai',
-  role: 'buyer', // 'buyer' | 'broker' | 'admin'
+  role: 'buyer', // 'buyer' | 'broker' | 'owner' | 'admin'
   avatar: 'AP',
   phone: '+91 98765 00001',
   savedProperties: ['1', '3'],
@@ -26,9 +26,20 @@ const DEMO_BROKER = {
   savedSearches: [],
 };
 
+const DEMO_OWNER = {
+  id: 'o1',
+  name: 'Suresh Reddy',
+  email: 'owner@propconnect.ai',
+  role: 'owner',
+  avatar: 'SR',
+  phone: '+91 98765 55555',
+  savedProperties: [],
+  savedSearches: [],
+};
+
 const DEMO_ADMIN = {
   id: 'a1',
-  name: 'Admin User',
+  name: 'Admin Master',
   email: 'admin@propconnect.ai',
   role: 'admin',
   avatar: 'AU',
@@ -39,22 +50,43 @@ const DEMO_ADMIN = {
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
+  const [token, setToken] = useState(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    // Check localStorage for saved session
     const saved = localStorage.getItem('propconnect_user');
+    const savedToken = localStorage.getItem('propconnect_token');
     if (saved) {
-      try { setUser(JSON.parse(saved)); } catch {}
+      try {
+        setUser(JSON.parse(saved));
+        setToken(savedToken);
+      } catch {}
     }
     setLoading(false);
   }, []);
 
   const login = async (email, password, role = 'buyer') => {
-    // Demo login
-    await new Promise(r => setTimeout(r, 800));
+    try {
+      const res = await fetch('/api/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password, role }),
+      });
+      const data = await res.json();
+      if (data.success && data.user) {
+        const u = data.user;
+        setUser(u);
+        setToken(data.token);
+        localStorage.setItem('propconnect_user', JSON.stringify(u));
+        if (data.token) localStorage.setItem('propconnect_token', data.token);
+        return u;
+      }
+    } catch {}
+
+    // Fallback demo user
     let u;
-    if (role === 'broker' || email.includes('broker')) u = DEMO_BROKER;
+    if (role === 'owner' || email.includes('owner')) u = DEMO_OWNER;
+    else if (role === 'broker' || email.includes('broker')) u = DEMO_BROKER;
     else if (role === 'admin' || email.includes('admin')) u = DEMO_ADMIN;
     else u = DEMO_USER;
 
@@ -64,8 +96,24 @@ export function AuthProvider({ children }) {
   };
 
   const register = async (data) => {
-    await new Promise(r => setTimeout(r, 1000));
-    const u = { ...DEMO_USER, name: data.name, email: data.email };
+    try {
+      const res = await fetch('/api/auth/register', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data),
+      });
+      const resData = await res.json();
+      if (resData.success && resData.user) {
+        const u = resData.user;
+        setUser(u);
+        setToken(resData.token);
+        localStorage.setItem('propconnect_user', JSON.stringify(u));
+        if (resData.token) localStorage.setItem('propconnect_token', resData.token);
+        return u;
+      }
+    } catch {}
+
+    const u = { ...DEMO_USER, name: data.name, email: data.email, role: data.role || 'buyer' };
     setUser(u);
     localStorage.setItem('propconnect_user', JSON.stringify(u));
     return u;
@@ -73,15 +121,17 @@ export function AuthProvider({ children }) {
 
   const logout = () => {
     setUser(null);
+    setToken(null);
     localStorage.removeItem('propconnect_user');
+    localStorage.removeItem('propconnect_token');
   };
 
   const toggleSaveProperty = (propertyId) => {
     setUser(prev => {
       if (!prev) return prev;
-      const saved = prev.savedProperties.includes(propertyId)
+      const saved = prev.savedProperties?.includes(propertyId)
         ? prev.savedProperties.filter(id => id !== propertyId)
-        : [...prev.savedProperties, propertyId];
+        : [...(prev.savedProperties || []), propertyId];
       const updated = { ...prev, savedProperties: saved };
       localStorage.setItem('propconnect_user', JSON.stringify(updated));
       return updated;
@@ -89,14 +139,14 @@ export function AuthProvider({ children }) {
   };
 
   const switchRole = (role) => {
-    const map = { buyer: DEMO_USER, broker: DEMO_BROKER, admin: DEMO_ADMIN };
+    const map = { buyer: DEMO_USER, broker: DEMO_BROKER, owner: DEMO_OWNER, admin: DEMO_ADMIN };
     const u = map[role] || DEMO_USER;
     setUser(u);
     localStorage.setItem('propconnect_user', JSON.stringify(u));
   };
 
   return (
-    <AuthContext.Provider value={{ user, loading, login, register, logout, toggleSaveProperty, switchRole }}>
+    <AuthContext.Provider value={{ user, token, loading, login, register, logout, toggleSaveProperty, switchRole }}>
       {children}
     </AuthContext.Provider>
   );

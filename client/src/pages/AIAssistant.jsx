@@ -101,18 +101,42 @@ export default function AIAssistant() {
     setMessages(m => [...m, userMsg]);
     setLoading(true);
 
-    await new Promise(r => setTimeout(r, 900 + Math.random() * 600));
-
-    const { text: aiText, properties } = generateAIResponse(text);
-    const botMsg = {
-      id: (Date.now() + 1).toString(),
-      role: 'bot',
-      text: aiText,
-      time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-      properties,
-    };
-    setMessages(m => [...m, botMsg]);
-    setLoading(false);
+    try {
+      const response = await fetch('/api/ai/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ message: text }),
+      });
+      const resData = await response.json();
+      
+      if (resData && resData.success && resData.data) {
+        const botMsg = {
+          id: (Date.now() + 1).toString(),
+          role: 'bot',
+          text: resData.data.text,
+          time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+          properties: resData.data.properties && resData.data.properties.length > 0 ? resData.data.properties : [],
+          source: resData.data.source || 'gemini-1.5-flash',
+        };
+        setMessages(m => [...m, botMsg]);
+      } else {
+        throw new Error('Fallback to local');
+      }
+    } catch {
+      // Fallback
+      await new Promise(r => setTimeout(r, 600));
+      const { text: aiText, properties } = generateAIResponse(text);
+      const botMsg = {
+        id: (Date.now() + 1).toString(),
+        role: 'bot',
+        text: aiText,
+        time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+        properties,
+      };
+      setMessages(m => [...m, botMsg]);
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (

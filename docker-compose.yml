@@ -27,6 +27,7 @@ services:
       - REDIS_URL=redis://redis:6379
       - JWT_SECRET=propconnect_super_secret_jwt_key_2026
       - CLIENT_URL=http://localhost:5173
+      - GEMINI_API_KEY=${GEMINI_API_KEY}
     depends_on:
       - mongodb
       - redis

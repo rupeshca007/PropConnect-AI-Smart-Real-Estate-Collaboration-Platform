@@ -11,6 +11,7 @@ import Chat from './pages/Chat';
 import AIAssistant from './pages/AIAssistant';
 import Bookings from './pages/Bookings';
 import BrokerDashboard from './pages/BrokerDashboard';
+import OwnerDashboard from './pages/OwnerDashboard';
 import AdminPanel from './pages/AdminPanel';
 import Profile from './pages/Profile';
 
@@ -38,6 +39,7 @@ export default function App() {
       <Route path="/bookings" element={<ProtectedRoute><Bookings /></ProtectedRoute>} />
       <Route path="/profile" element={<ProtectedRoute><Profile /></ProtectedRoute>} />
       <Route path="/broker/dashboard" element={<ProtectedRoute roles={['broker', 'admin']}><BrokerDashboard /></ProtectedRoute>} />
+      <Route path="/owner/dashboard" element={<ProtectedRoute roles={['owner', 'admin']}><OwnerDashboard /></ProtectedRoute>} />
       <Route path="/admin" element={<ProtectedRoute roles={['admin']}><AdminPanel /></ProtectedRoute>} />
 
       <Route path="*" element={<Navigate to="/" replace />} />

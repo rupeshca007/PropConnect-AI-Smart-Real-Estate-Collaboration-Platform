@@ -18,7 +18,7 @@ export default function Register() {
     try {
       const user = await register(form);
       toast.success(`Welcome to PropConnect AI, ${user.name.split(' ')[0]}!`);
-      navigate('/dashboard');
+      navigate(user.role === 'owner' ? '/owner/dashboard' : user.role === 'broker' ? '/broker/dashboard' : '/dashboard');
     } catch {
       toast.error('Registration failed. Please try again.');
     } finally {

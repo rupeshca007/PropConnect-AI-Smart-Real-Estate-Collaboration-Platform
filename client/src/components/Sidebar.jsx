@@ -16,7 +16,11 @@ const NAV_ITEMS = [
 ];
 
 const BROKER_ITEMS = [
-  { to: '/broker/dashboard', icon: BarChart3, label: 'Analytics' },
+  { to: '/broker/dashboard', icon: BarChart3, label: 'Broker Analytics' },
+];
+
+const OWNER_ITEMS = [
+  { to: '/owner/dashboard', icon: Building2, label: 'Owner Portal' },
 ];
 
 const ADMIN_ITEMS = [
@@ -35,9 +39,11 @@ export default function Sidebar() {
   };
 
   const extraItems = user?.role === 'admin'
-    ? [...BROKER_ITEMS, ...ADMIN_ITEMS]
+    ? [...BROKER_ITEMS, ...OWNER_ITEMS, ...ADMIN_ITEMS]
     : user?.role === 'broker'
     ? BROKER_ITEMS
+    : user?.role === 'owner'
+    ? OWNER_ITEMS
     : [];
 
   return (
@@ -58,33 +64,28 @@ export default function Sidebar() {
           </div>
           <div>
             <div style={{ fontFamily: 'var(--font-display)', fontWeight: 800, fontSize: '1rem', color: 'var(--clr-text)' }}>PropConnect</div>
-            <div style={{ fontSize: '0.7rem', color: 'var(--clr-primary-light)', fontWeight: 600 }}>AI Platform</div>
+            <div style={{ fontSize: '0.7rem', color: 'var(--clr-text-subtle)', fontWeight: 600 }}>SMART REAL ESTATE</div>
           </div>
-          {sidebarOpen && (
-            <button className="btn-icon btn-ghost" style={{ marginLeft: 'auto' }} onClick={() => setSidebarOpen(false)}>
-              <X size={16} />
-            </button>
-          )}
         </div>
 
-        {/* Role badge */}
-        <div style={{ padding: '10px 16px', margin: '8px 12px', borderRadius: 'var(--radius-md)', background: 'var(--clr-surface)', border: '1px solid var(--clr-border)' }}>
-          <div style={{ fontSize: '0.7rem', color: 'var(--clr-text-subtle)', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: 4 }}>Logged in as</div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            <div className="avatar avatar-sm" style={{ background: 'var(--grad-primary)', fontSize: '0.7rem' }}>{user?.avatar}</div>
-            <div>
-              <div style={{ fontSize: '0.85rem', fontWeight: 600, color: 'var(--clr-text)' }}>{user?.name}</div>
-              <span className={`badge badge-${user?.role === 'admin' ? 'danger' : user?.role === 'broker' ? 'accent' : 'primary'}`} style={{ fontSize: '0.65rem', padding: '1px 8px' }}>
-                {user?.role?.toUpperCase()}
+        {/* User preview */}
+        <div style={{ padding: '14px 16px', borderBottom: '1px solid var(--clr-border)', display: 'flex', alignItems: 'center', gap: 10 }}>
+          <div className="avatar avatar-md">{user?.avatar || 'AP'}</div>
+          <div style={{ flex: 1, minWidth: 0 }}>
+            <div style={{ fontWeight: 600, fontSize: '0.875rem', color: 'var(--clr-text)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+              {user?.name || 'Aarav Patel'}
+            </div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginTop: 2 }}>
+              <span className={`badge badge-${user?.role === 'admin' ? 'danger' : user?.role === 'broker' ? 'primary' : user?.role === 'owner' ? 'warning' : 'accent'}`} style={{ fontSize: '0.65rem', padding: '1px 7px' }}>
+                {user?.role?.toUpperCase() || 'BUYER'}
               </span>
             </div>
           </div>
         </div>
 
-        {/* Navigation */}
+        {/* Main Nav */}
         <nav className="sidebar-nav">
-          <div style={{ fontSize: '0.7rem', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.08em', color: 'var(--clr-text-subtle)', padding: '4px 14px', marginBottom: 4 }}>Navigation</div>
-
+          <div className="sidebar-section-title">Navigation</div>
           {NAV_ITEMS.map(({ to, icon: Icon, label }) => (
             <NavLink
               key={to}
@@ -94,17 +95,15 @@ export default function Sidebar() {
             >
               <Icon size={18} />
               <span>{label}</span>
-              {label === 'Messages' && unreadCount > 0 && (
-                <span style={{ marginLeft: 'auto', background: 'var(--clr-danger)', color: '#fff', fontSize: '0.65rem', fontWeight: 700, padding: '1px 7px', borderRadius: 'var(--radius-full)' }}>{unreadCount}</span>
+              {to === '/chat' && unreadCount > 0 && (
+                <span className="sidebar-badge">{unreadCount}</span>
               )}
             </NavLink>
           ))}
 
           {extraItems.length > 0 && (
             <>
-              <div style={{ fontSize: '0.7rem', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.08em', color: 'var(--clr-text-subtle)', padding: '4px 14px', marginBottom: 4, marginTop: 12 }}>
-                {user?.role === 'admin' ? 'Administration' : 'Broker Tools'}
-              </div>
+              <div className="sidebar-section-title" style={{ marginTop: 12 }}>Specialized Portals</div>
               {extraItems.map(({ to, icon: Icon, label }) => (
                 <NavLink
                   key={to}
@@ -123,13 +122,17 @@ export default function Sidebar() {
         {/* Demo Role Switcher */}
         <div style={{ padding: '0 12px 8px' }}>
           <div style={{ fontSize: '0.7rem', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.08em', color: 'var(--clr-text-subtle)', padding: '4px 4px', marginBottom: 6 }}>🎭 Demo: Switch Role</div>
-          <div style={{ display: 'flex', gap: 4 }}>
-            {['buyer', 'broker', 'admin'].map(role => (
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 4 }}>
+            {['buyer', 'broker', 'owner', 'admin'].map(role => (
               <button
                 key={role}
-                onClick={() => { switchRole(role); setSidebarOpen(false); navigate('/dashboard'); }}
+                onClick={() => {
+                  switchRole(role);
+                  setSidebarOpen(false);
+                  navigate(role === 'owner' ? '/owner/dashboard' : role === 'broker' ? '/broker/dashboard' : role === 'admin' ? '/admin' : '/dashboard');
+                }}
                 style={{
-                  flex: 1, padding: '5px 0', borderRadius: 'var(--radius-sm)', fontSize: '0.7rem', fontWeight: 600,
+                  padding: '5px 0', borderRadius: 'var(--radius-sm)', fontSize: '0.7rem', fontWeight: 600,
                   border: '1.5px solid',
                   borderColor: user?.role === role ? 'var(--clr-primary)' : 'var(--clr-border)',
                   background: user?.role === role ? 'var(--clr-primary-glow)' : 'transparent',
